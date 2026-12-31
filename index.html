@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Family Start, Stop, Continue</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --whatsapp: #25D366;
+      --whatsapp-hover: #1ebe5d;
+      --start-bg: #ecfdf5;
+      --start-text: #065f46;
+      --start-border: #a7f3d0;
+      --stop-bg: #fef2f2;
+      --stop-text: #991b1b;
+      --stop-border: #fecaca;
+      --cont-bg: #eff6ff;
+      --cont-text: #1e40af;
+      --cont-border: #bfdbfe;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto 48px auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      margin: 0 0 6px 0;
+      font-size: 1.65rem;
+      color: #0f172a;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .author-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .author-bar label {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .author-buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 520px) {
+      .author-buttons {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .author-btn {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: #fff;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      color: var(--text);
+    }
+
+    .author-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .author-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .recipient-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+
+    .recipient-header h2 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+
+    .badge {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: var(--muted);
+    }
+
+    .category-group {
+      margin-bottom: 14px;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .category-group.start {
+      background: var(--start-bg);
+      border-color: var(--start-border);
+    }
+
+    .category-group.stop {
+      background: var(--stop-bg);
+      border-color: var(--stop-border);
+    }
+
+    .category-group.continue {
+      background: var(--cont-bg);
+      border-color: var(--cont-border);
+    }
+
+    .category-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .start .category-title { color: var(--start-text); }
+    .stop .category-title { color: var(--stop-text); }
+    .continue .category-title { color: var(--cont-text); }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .input-row input {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+
+    .input-row input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .add-btn {
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: none;
+      background: #0f172a;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .add-btn:hover {
+      opacity: 0.9;
+    }
+
+    .item-list {
+      list-style: none;
+      padding: 0;
+      margin: 10px 0 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .item-list li {
+      background: rgba(255, 255, 255, 0.85);
+      padding: 7px 10px;
+      border-radius: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.92rem;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 0 4px;
+      line-height: 1;
+    }
+
+    .delete-btn:hover {
+      color: #ef4444;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .whatsapp-btn {
+      flex: 2;
+      min-width: 220px;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 12px;
+      background: var(--whatsapp);
+      color: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(37, 211, 102, 0.25);
+    }
+
+    .whatsapp-btn:hover {
+      background: var(--whatsapp-hover);
+    }
+
+    .secondary-btn {
+      flex: 1;
+      min-width: 140px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .secondary-btn:hover {
+      background: #f8fafc;
+    }
+
+    .preview-box {
+      margin-top: 16px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      white-space: pre-wrap;
+      font-size: 0.9rem;
+      color: #334155;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>Family Start, Stop, Continue</h1>
+    <p>Select your name below, fill in feedback for each family member, and share to WhatsApp.</p>
+  </header>
+
+  <div class="card author-bar">
+    <label>1. Who is filling this out?</label>
+    <div class="author-buttons" id="authorButtons"></div>
+  </div>
+
+  <div id="recipientsContainer"></div>
+
+  <div class="actions">
+    <button class="whatsapp-btn" onclick="shareToWhatsApp()">
+      Share Report on WhatsApp
+    </button>
+    <button class="secondary-btn" onclick="togglePreview()">
+      Preview Report
+    </button>
+    <button class="secondary-btn" onclick="clearMyEntries()" style="color: #dc2626;">
+      Clear My Entries
+    </button>
+  </div>
+
+  <div class="preview-box" id="previewBox"></div>
+</div>
+
+<script>
+  const MEMBERS = ["Pauline", "Humphrey", "Tatiana", "Talisa"];
+  const CATEGORIES = [
+    { key: "start", label: "START (New things to begin doing)", placeholder: "e.g., Planning family game night..." },
+    { key: "stop", label: "STOP (Things to cut back or stop)", placeholder: "e.g., Leaving dishes in the sink..." },
+    { key: "continue", label: "CONTINUE (Great things to keep doing)", placeholder: "e.g., Helping with dinner prep..." }
+  ];
+
+  const STORAGE_KEY = "family_ssc_data_v1";
+  let currentAuthor = localStorage.getItem("family_ssc_author") || MEMBERS[0];
+  let store = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+
+  function ensureStructure() {
+    MEMBERS.forEach(author => {
+      if (!store[author]) store[author] = {};
+      MEMBERS.forEach(recipient => {
+        if (author !== recipient) {
+          if (!store[author][recipient]) {
+            store[author][recipient] = { start: [], stop: [], continue: [] };
+          }
+        }
+      });
+    });
+  }
+
+  function saveStore() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    localStorage.setItem("family_ssc_author", currentAuthor);
+    updatePreviewIfOpen();
+  }
+
+  function selectAuthor(name) {
+    currentAuthor = name;
+    saveStore();
+    render();
+  }
+
+  function addItem(recipient, categoryKey) {
+    const input = document.getElementById(`input-${recipient}-${categoryKey}`);
+    const val = input.value.trim();
+    if (!val) return;
+
+    store[currentAuthor][recipient][categoryKey].push(val);
+    input.value = "";
+    saveStore();
+    render();
+  }
+
+  function removeItem(recipient, categoryKey, index) {
+    store[currentAuthor][recipient][categoryKey].splice(index, 1);
+    saveStore();
+    render();
+  }
+
+  function handleKeyPress(event, recipient, categoryKey) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      addItem(recipient, categoryKey);
+    }
+  }
+
+  function clearMyEntries() {
+    if (!confirm(`Clear all entries written by ${currentAuthor}?`)) return;
+    MEMBERS.forEach(recipient => {
+      if (recipient !== currentAuthor) {
+        store[currentAuthor][recipient] = { start: [], stop: [], continue: [] };
+      }
+    });
+    saveStore();
+    render();
+  }
+
+  function buildWhatsAppText() {
+    let lines = [];
+    lines.push(`*FAMILY START, STOP, CONTINUE*`);
+    lines.push(`*From:* ${currentAuthor}`);
+    lines.push(`------------------------------`);
+
+    const recipients = MEMBERS.filter(m => m !== currentAuthor);
+    let hasAnyEntry = false;
+
+    recipients.forEach(recipient => {
+      const data = store[currentAuthor][recipient];
+      const totalForRecipient = data.start.length + data.stop.length + data.continue.length;
+
+      lines.push(``);
+      lines.push(`*For ${recipient.toUpperCase()}:*`);
+
+      if (totalForRecipient === 0) {
+        lines.push(`_No items added yet._`);
+        return;
+      }
+
+      hasAnyEntry = true;
+
+      if (data.start.length > 0) {
+        lines.push(`*START:*`);
+Use code with caution.
+data.start.forEach(item => lines.push(• ${item}));
+}
+if (data.stop.length > 0) {
+lines.push(*STOP:*);
+data.stop.forEach(item => lines.push(• ${item}));
+}
+if (data.continue.length > 0) {
+lines.push(*CONTINUE:*);
+data.continue.forEach(item => lines.push(• ${item}));
+}
+});
+return { text: lines.join("\n"), hasAnyEntry };
+}
+function shareToWhatsApp() {
+const { text, hasAnyEntry } = buildWhatsAppText();
+if (!hasAnyEntry) {
+alert(Please add at least one Start, Stop, or Continue item from ${currentAuthor} before sharing.);
+return;
+}
+const url = https://wa.me{encodeURIComponent(text)};
+window.open(url, "_blank");
+}
+function togglePreview() {
+const box = document.getElementById("previewBox");
+if (box.style.display === "block") {
+box.style.display = "none";
+} else {
+box.textContent = buildWhatsAppText().text;
+box.style.display = "block";
+}
+}
+function updatePreviewIfOpen() {
+const box = document.getElementById("previewBox");
+if (box.style.display === "block") {
+box.textContent = buildWhatsAppText().text;
+}
+}
+function escapeHTML(str) {
+return str.replace(/[&<>'"]/g, tag => ({
+'&': '&',
+'<': '<',
+'>': '>',
+"'": ''',
+'"': '"'
+}[tag]));
+}
+function render() {
+ensureStructure();
+const authorContainer = document.getElementById("authorButtons");
+authorContainer.innerHTML = "";
+MEMBERS.forEach(member => {
+const btn = document.createElement("button");
+btn.className = author-btn ${member === currentAuthor ? "active" : ""};
+btn.textContent = member;
+btn.onclick = () => selectAuthor(member);
+authorContainer.appendChild(btn);
+});
+const recipientsContainer = document.getElementById("recipientsContainer");
+recipientsContainer.innerHTML = "";
+const recipients = MEMBERS.filter(m => m !== currentAuthor);
+recipients.forEach(recipient => {
+const recData = store[currentAuthor][recipient];
+const itemCount = recData.start.length + recData.stop.length + recData.continue.length;
+const card = document.createElement("div");
+card.className = "card";
+let categoriesHTML = "";
+CATEGORIES.forEach(cat => {
+const items = recData[cat.key];
+const itemsHTML = items.map((item, idx) => `
+`).join("");
+categoriesHTML += `
+
+
+${cat.label}
+${items.length} item${items.length === 1 ? "" : "s"}
+
+
+
+Add
+${itemsHTML}
+`;
+});
+card.innerHTML = <div class="recipient-header"> <h2>Feedback for ${recipient}</h2> <span class="badge">${itemCount} item${itemCount === 1 ? "" : "s"}</span> </div> ${categoriesHTML};
+recipientsContainer.appendChild(card);
+});
+}
+render();
