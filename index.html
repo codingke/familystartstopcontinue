@@ -314,13 +314,13 @@
   <div id="recipientsContainer"></div>
 
   <div class="actions">
-    <button class="whatsapp-btn" onclick="shareToWhatsApp()">
+    <button type="button" class="whatsapp-btn" onclick="shareToWhatsApp()">
       Share Report on WhatsApp
     </button>
-    <button class="secondary-btn" onclick="togglePreview()">
+    <button type="button" class="secondary-btn" onclick="togglePreview()">
       Preview Report
     </button>
-    <button class="secondary-btn" onclick="clearMyEntries()" style="color: #dc2626;">
+    <button type="button" class="secondary-btn" onclick="clearMyEntries()" style="color: #dc2626;">
       Clear My Entries
     </button>
   </div>
@@ -341,9 +341,9 @@
   let store = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
 
   function ensureStructure() {
-    MEMBERS.forEach(author => {
+    MEMBERS.forEach(function(author) {
       if (!store[author]) store[author] = {};
-      MEMBERS.forEach(recipient => {
+      MEMBERS.forEach(function(recipient) {
         if (author !== recipient) {
           if (!store[author][recipient]) {
             store[author][recipient] = { start: [], stop: [], continue: [] };
@@ -356,7 +356,10 @@
   function saveStore() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
     localStorage.setItem("family_ssc_author", currentAuthor);
-    updatePreviewIfOpen();
+    var box = document.getElementById("previewBox");
+    if (box.style.display === "block") {
+      box.textContent = buildWhatsAppText().text;
+    }
   }
 
   function selectAuthor(name) {
@@ -366,8 +369,9 @@
   }
 
   function addItem(recipient, categoryKey) {
-    const input = document.getElementById(`input-${recipient}-${categoryKey}`);
-    const val = input.value.trim();
+    var input = document.getElementById("input-" + recipient + "-" + categoryKey);
+    if (!input) return;
+    var val = input.value.trim();
     if (!val) return;
 
     store[currentAuthor][recipient][categoryKey].push(val);
@@ -382,16 +386,9 @@
     render();
   }
 
-  function handleKeyPress(event, recipient, categoryKey) {
-    if (event.key === "Enter") {
-      event.preventDefault();
-      addItem(recipient, categoryKey);
-    }
-  }
-
   function clearMyEntries() {
-    if (!confirm(`Clear all entries written by ${currentAuthor}?`)) return;
-    MEMBERS.forEach(recipient => {
+    if (!confirm("Clear all entries written by " + currentAuthor + "?")) return;
+    MEMBERS.forEach(function(recipient) {
       if (recipient !== currentAuthor) {
         store[currentAuthor][recipient] = { start: [], stop: [], continue: [] };
       }
@@ -401,115 +398,179 @@
   }
 
   function buildWhatsAppText() {
-    let lines = [];
-    lines.push(`*FAMILY START, STOP, CONTINUE*`);
-    lines.push(`*From:* ${currentAuthor}`);
-    lines.push(`------------------------------`);
+    var lines = [
+      "*FAMILY START, STOP, CONTINUE*",
+      "*From:* " + currentAuthor,
+      "------------------------------"
+    ];
 
-    const recipients = MEMBERS.filter(m => m !== currentAuthor);
-    let hasAnyEntry = false;
+    var recipients = MEMBERS.filter(function(m) { return m !== currentAuthor; });
+    var hasAnyEntry = false;
 
-    recipients.forEach(recipient => {
-      const data = store[currentAuthor][recipient];
-      const totalForRecipient = data.start.length + data.stop.length + data.continue.length;
+    recipients.forEach(function(recipient) {
+      var data = store[currentAuthor][recipient];
+      var totalForRecipient = data.start.length + data.stop.length + data.continue.length;
 
-      lines.push(``);
-      lines.push(`*For ${recipient.toUpperCase()}:*`);
+      lines.push("");
+      lines.push("*For " + recipient.toUpperCase() + ":*");
 
       if (totalForRecipient === 0) {
-        lines.push(`_No items added yet._`);
+        lines.push("_No items added yet._");
         return;
       }
 
       hasAnyEntry = true;
 
       if (data.start.length > 0) {
-        lines.push(`*START:*`);
-Use code with caution.
-data.start.forEach(item => lines.push(• ${item}));
-}
-if (data.stop.length > 0) {
-lines.push(*STOP:*);
-data.stop.forEach(item => lines.push(• ${item}));
-}
-if (data.continue.length > 0) {
-lines.push(*CONTINUE:*);
-data.continue.forEach(item => lines.push(• ${item}));
-}
-});
-return { text: lines.join("\n"), hasAnyEntry };
-}
-function shareToWhatsApp() {
-const { text, hasAnyEntry } = buildWhatsAppText();
-if (!hasAnyEntry) {
-alert(Please add at least one Start, Stop, or Continue item from ${currentAuthor} before sharing.);
-return;
-}
-const url = https://wa.me{encodeURIComponent(text)};
-window.open(url, "_blank");
-}
-function togglePreview() {
-const box = document.getElementById("previewBox");
-if (box.style.display === "block") {
-box.style.display = "none";
-} else {
-box.textContent = buildWhatsAppText().text;
-box.style.display = "block";
-}
-}
-function updatePreviewIfOpen() {
-const box = document.getElementById("previewBox");
-if (box.style.display === "block") {
-box.textContent = buildWhatsAppText().text;
-}
-}
-function escapeHTML(str) {
-return str.replace(/[&<>'"]/g, tag => ({
-'&': '&',
-'<': '<',
-'>': '>',
-"'": ''',
-'"': '"'
-}[tag]));
-}
-function render() {
-ensureStructure();
-const authorContainer = document.getElementById("authorButtons");
-authorContainer.innerHTML = "";
-MEMBERS.forEach(member => {
-const btn = document.createElement("button");
-btn.className = author-btn ${member === currentAuthor ? "active" : ""};
-btn.textContent = member;
-btn.onclick = () => selectAuthor(member);
-authorContainer.appendChild(btn);
-});
-const recipientsContainer = document.getElementById("recipientsContainer");
-recipientsContainer.innerHTML = "";
-const recipients = MEMBERS.filter(m => m !== currentAuthor);
-recipients.forEach(recipient => {
-const recData = store[currentAuthor][recipient];
-const itemCount = recData.start.length + recData.stop.length + recData.continue.length;
-const card = document.createElement("div");
-card.className = "card";
-let categoriesHTML = "";
-CATEGORIES.forEach(cat => {
-const items = recData[cat.key];
-const itemsHTML = items.map((item, idx) => `
-`).join("");
-categoriesHTML += `
+        lines.push("*START:*");
+        data.start.forEach(function(item) { lines.push("• " + item); });
+      }
+      if (data.stop.length > 0) {
+        lines.push("*STOP:*");
+        data.stop.forEach(function(item) { lines.push("• " + item); });
+      }
+      if (data.continue.length > 0) {
+        lines.push("*CONTINUE:*");
+        data.continue.forEach(function(item) { lines.push("• " + item); });
+      }
+    });
 
+    return { text: lines.join("\n"), hasAnyEntry: hasAnyEntry };
+  }
 
-${cat.label}
-${items.length} item${items.length === 1 ? "" : "s"}
+  function shareToWhatsApp() {
+    var result = buildWhatsAppText();
+    if (!result.hasAnyEntry) {
+      alert("Please add at least one Start, Stop, or Continue item from " + currentAuthor + " before sharing.");
+      return;
+    }
+    var url = "https://api.whatsapp.com/send?text=" + encodeURIComponent(result.text);
+    window.open(url, "_blank");
+  }
 
+  function togglePreview() {
+    var box = document.getElementById("previewBox");
+    if (box.style.display === "block") {
+      box.style.display = "none";
+    } else {
+      box.textContent = buildWhatsAppText().text;
+      box.style.display = "block";
+    }
+  }
 
+  function render() {
+    ensureStructure();
 
-Add
-${itemsHTML}
-`;
-});
-card.innerHTML = <div class="recipient-header"> <h2>Feedback for ${recipient}</h2> <span class="badge">${itemCount} item${itemCount === 1 ? "" : "s"}</span> </div> ${categoriesHTML};
-recipientsContainer.appendChild(card);
-});
-}
-render();
+    var authorContainer = document.getElementById("authorButtons");
+    authorContainer.innerHTML = "";
+    MEMBERS.forEach(function(member) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "author-btn" + (member === currentAuthor ? " active" : "");
+      btn.textContent = member;
+      btn.onclick = function() { selectAuthor(member); };
+      authorContainer.appendChild(btn);
+    });
+
+    var recipientsContainer = document.getElementById("recipientsContainer");
+    recipientsContainer.innerHTML = "";
+
+    var recipients = MEMBERS.filter(function(m) { return m !== currentAuthor; });
+
+    recipients.forEach(function(recipient) {
+      var recData = store[currentAuthor][recipient];
+      var itemCount = recData.start.length + recData.stop.length + recData.continue.length;
+
+      var card = document.createElement("div");
+      card.className = "card";
+
+      var header = document.createElement("div");
+      header.className = "recipient-header";
+
+      var title = document.createElement("h2");
+      title.textContent = "Feedback for " + recipient;
+
+      var badge = document.createElement("span");
+      badge.className = "badge";
+      badge.textContent = itemCount + (itemCount === 1 ? " item" : " items");
+
+      header.appendChild(title);
+      header.appendChild(badge);
+      card.appendChild(header);
+
+      CATEGORIES.forEach(function(cat) {
+        var group = document.createElement("div");
+        group.className = "category-group " + cat.key;
+
+        var catTitle = document.createElement("div");
+        catTitle.className = "category-title";
+
+        var labelSpan = document.createElement("span");
+        labelSpan.textContent = cat.label;
+
+        var countSpan = document.createElement("span");
+        var items = recData[cat.key];
+        countSpan.textContent = items.length + (items.length === 1 ? " item" : " items");
+
+        catTitle.appendChild(labelSpan);
+        catTitle.appendChild(countSpan);
+        group.appendChild(catTitle);
+
+        var inputRow = document.createElement("div");
+        inputRow.className = "input-row";
+
+        var input = document.createElement("input");
+        input.type = "text";
+        input.id = "input-" + recipient + "-" + cat.key;
+        input.placeholder = cat.placeholder;
+        input.addEventListener("keydown", function(e) {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            addItem(recipient, cat.key);
+          }
+        });
+
+        var addBtn = document.createElement("button");
+        addBtn.type = "button";
+        addBtn.className = "add-btn";
+        addBtn.textContent = "Add";
+        addBtn.onclick = function() { addItem(recipient, cat.key); };
+
+        inputRow.appendChild(input);
+        inputRow.appendChild(addBtn);
+        group.appendChild(inputRow);
+
+        var list = document.createElement("ul");
+        list.className = "item-list";
+
+        items.forEach(function(itemText, idx) {
+          var li = document.createElement("li");
+
+          var textSpan = document.createElement("span");
+          textSpan.textContent = itemText;
+
+          var delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "delete-btn";
+          delBtn.title = "Remove";
+          delBtn.textContent = "×";
+          delBtn.onclick = function() { removeItem(recipient, cat.key, idx); };
+
+          li.appendChild(textSpan);
+          li.appendChild(delBtn);
+          list.appendChild(li);
+        });
+
+        group.appendChild(list);
+        card.appendChild(group);
+      });
+
+      recipientsContainer.appendChild(card);
+    });
+  }
+
+  render();
+</script>
+
+</body>
+</html>
